@@ -39,7 +39,7 @@ Node.js **24 or later** and npm are required for run. The application uses Node'
 
 3. Open **http://127.0.0.1:5173**. The Submitted Run opens automatically. `npm run dev` starts the Express API on port 3002 and the Vite web server on port 5173; press Ctrl+C to stop both.
 
-The source code is also available on GitHub: [Clocktower Market repository](https://github.com/23025563-latrobe/clocktower-market). A Git checkout is not needed to run the submitted ZIP.
+The source code is also available on GitHub: [Clocktower Market GitHub repository](https://github.com/23025563-latrobe/clocktower-market.git). A Git checkout is not needed to run the submitted ZIP.
 
 **Production build.** `npm run build` builds the React app into `dist/`. `npm start` then serves the built app and the API together at http://127.0.0.1:3002.
 
