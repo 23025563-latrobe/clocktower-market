@@ -1,0 +1,29 @@
+{
+  "name": "autonomous-supermarket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --no-warnings --watch server/index.js",
+    "dev:client": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "start": "node --no-warnings server/index.js",
+    "test": "node --no-warnings --test --test-concurrency=1 server/*.test.js",
+    "package": "node --no-warnings scripts/package-submission.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "vite": "^8.4.0"
+  },
+  "description": "Clocktower Market: a simulated autonomous supermarket with a 60-day commercial report, daily reports and commercial assurance."
+}

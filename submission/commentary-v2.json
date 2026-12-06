@@ -1,0 +1,770 @@
+{
+  "runId": "RUN-20261129-084028-3PIZ",
+  "title": "Commercial diagnosis for the Submitted Run",
+  "summary": "Over 60 days the simulated store made A$90,146.58 of gross profit after write-offs (A$1,502.44 a day) and its Store Brain kept the ambient range available on a small stock holding. The material issues sit in the short-life lunch range: its one-day sushi lines are ordered at the forecast with no buffer, so they sell out on about half of all days and are written off on most of the rest. The opening stock was much larger than the level the Brain later chose to hold, and took up to three weeks to work through for the slowest lines. The A$114,608.63 closing cash balance is not profit: the model contains no operating costs, and A$9,462.05 of the cash came from running down opening stock.",
+  "scope": "These findings describe one simulated run of a model whose customer volume, supplier costs and several behaviours are assumptions (see the Model Declaration). Lost sales and walk-outs are simulation truth that a real unattended store could not observe. The findings show how this store design and this Store Brain behave and where they are fragile. They are not a forecast for a real store, and each recommendation is a test to run, not a proven optimum. Some tests need an assumption changed, which means a new model version; the Runs page can only vary the random seed.",
+  "revision": {
+    "from": 1,
+    "authoredBy": "Analyst commentary drafted with AI assistance; not yet reviewed by the student.",
+    "reason": "An independent audit found that version 1 described the sushi ordering rule incorrectly, compared values measured at different times of day, mixed up lost revenue and lost profit, and understated how much cash came from running down stock. Version 1 stays stored, unchanged, in the Submitted Run database.",
+    "changes": [
+      "Finding 1: the 10% buffer never applies to one-day sushi. All 118 sushi orders were limited by the shelf-life cap, so each order is the forecast rounded to the nearest case of 2. The Day 8 order (Store Brain event 264) is now traced figure by figure.",
+      "Finding 1: lost sales at shelf price (A$1,525.70) are now kept separate from lost gross margin (A$686.43). The claim that the loss is \"a floor\" was removed. The 25% buffer for two-day lines is now stated as a hypothesis to test.",
+      "Finding 1: the evening-markdown recommendation was withdrawn because demand in this model does not respond to price. Midday delivery is now labelled a model extension.",
+      "Finding 2: Day 14 is now compared like for like (A$10,023.89 before trading against A$17,007.88 before trading on Day 1), the stock already paid for and arriving next morning is shown, and the number of products still holding opening stock (19) is given. The claims about minimum capital and a \"two-week\" correction were removed.",
+      "Finding 2: the cash released by the stock run-down is A$9,462.05 (COGS plus write-offs, less purchases), not A$6,848.37 (which left out write-offs).",
+      "Finding 3: revenue, gross profit, write-offs, cash, inventory investment and operating profit are now defined separately, and the cash increase is reconciled to the cent.",
+      "All three findings: each recommendation now states an action, a measure, the trade-off and its limitation."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-1",
+      "kind": "problem",
+      "title": "One-day sushi is ordered at the forecast with no buffer, so it sells out on about half of all days and is written off on most of the rest",
+      "observation": "Ready-to-eat earned a third of gross profit, but it produced 122 of the 170 stock-out events and 69% of write-off value. The pattern splits by shelf life. The two one-day sushi lines either sold out or had packs left to write off on every one of their 120 product-days, and caused 55% of all write-off value in the store. The three two-day lines (two sandwiches and a wrap) also sold out often, but carried over almost nothing to waste.",
+      "evidence": [
+        {
+          "text": "Ready-to-eat share of total gross profit.",
+          "metric": "performance.categories[category=Ready-to-eat].profitShare",
+          "cited": 0.33,
+          "precision": 3,
+          "format": "percent",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Stock-out events in Ready-to-eat, out of 170 in the store.",
+          "metric": "operations.stockouts.byCategory[category=Ready-to-eat].events",
+          "cited": 122,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "stockouts"
+          }
+        },
+        {
+          "text": "Ready-to-eat share of all write-off value (A$1,809.74 of A$2,613.68).",
+          "calc": {
+            "op": "share",
+            "of": [
+              "operations.writeoffs.byCategory[category=Ready-to-eat].valueCents",
+              "operations.writeoffs.valueCents"
+            ]
+          },
+          "cited": 0.692,
+          "precision": 3,
+          "format": "percent",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "writeoffs"
+          }
+        },
+        {
+          "text": "One-day sushi (two lines): product-days sold out, of 120.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-04].soldOutDays",
+              "operations.shortLifePolicy[productId=RTE-05].soldOutDays"
+            ]
+          },
+          "cited": 55,
+          "link": {
+            "kind": "product",
+            "productId": "RTE-04"
+          }
+        },
+        {
+          "text": "The same lines: product-days that ended with packs left over (written off next morning, except Day 60), of 120.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-04].leftoverDays",
+              "operations.shortLifePolicy[productId=RTE-05].leftoverDays"
+            ]
+          },
+          "cited": 65,
+          "link": {
+            "kind": "product",
+            "productId": "RTE-05"
+          }
+        },
+        {
+          "text": "Sushi write-off value at cost, 55% of all waste in the store (257 packs).",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.writeoffs.byProduct[productId=RTE-04].valueCents",
+              "operations.writeoffs.byProduct[productId=RTE-05].valueCents"
+            ]
+          },
+          "cited": 144262,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "writeoffs"
+          }
+        },
+        {
+          "text": "Sushi orders placed in the run.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-04].orders",
+              "operations.shortLifePolicy[productId=RTE-05].orders"
+            ]
+          },
+          "cited": 118,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "short-life"
+          }
+        },
+        {
+          "text": "Sushi orders where the shelf-life cap (forecast demand before expiry) was below the buffered target, so the cap set the order: all of them.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-04].capBoundOrders",
+              "operations.shortLifePolicy[productId=RTE-05].capBoundOrders"
+            ]
+          },
+          "cited": 118,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "short-life"
+          }
+        },
+        {
+          "text": "Sushi orders that rounding to the nearest case of 2 took one unit above the cap.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-04].aboveCapByRounding",
+              "operations.shortLifePolicy[productId=RTE-05].aboveCapByRounding"
+            ]
+          },
+          "cited": 63,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "short-life"
+          }
+        },
+        {
+          "text": "Two-day lines: product-days sold out, of 180.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-01].soldOutDays",
+              "operations.shortLifePolicy[productId=RTE-02].soldOutDays",
+              "operations.shortLifePolicy[productId=RTE-03].soldOutDays"
+            ]
+          },
+          "cited": 66,
+          "link": {
+            "kind": "product",
+            "productId": "RTE-02"
+          }
+        },
+        {
+          "text": "Two-day lines: units expired in 60 days.",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.shortLifePolicy[productId=RTE-01].expiredUnits",
+              "operations.shortLifePolicy[productId=RTE-02].expiredUnits",
+              "operations.shortLifePolicy[productId=RTE-03].expiredUnits"
+            ]
+          },
+          "cited": 13,
+          "link": {
+            "kind": "product",
+            "productId": "RTE-01"
+          }
+        },
+        {
+          "text": "Day 8, Salmon & Avocado Sushi: hour it sold out.",
+          "record": {
+            "kind": "state",
+            "productId": "RTE-04",
+            "day": 8,
+            "field": "stockout_hour"
+          },
+          "cited": 13,
+          "format": "decimal",
+          "link": {
+            "kind": "product",
+            "productId": "RTE-04",
+            "day": 8
+          }
+        },
+        {
+          "text": "Day 8 order decision (event 264): forecast for Day 9, in units.",
+          "record": {
+            "kind": "event",
+            "eventId": 264,
+            "field": "forecastTomorrow"
+          },
+          "cited": 14.65,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "event",
+            "eventId": 264
+          }
+        },
+        {
+          "text": "Event 264: buffered target (forecast plus 10%).",
+          "record": {
+            "kind": "event",
+            "eventId": 264,
+            "field": "targetUnits"
+          },
+          "cited": 16.11,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "event",
+            "eventId": 264
+          }
+        },
+        {
+          "text": "Event 264: shelf-life cap, equal to the one-day forecast.",
+          "record": {
+            "kind": "event",
+            "eventId": 264,
+            "field": "shelfLifeCapUnits"
+          },
+          "cited": 14.65,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "event",
+            "eventId": 264
+          }
+        },
+        {
+          "text": "Event 264: units ordered (the cap rounded to the nearest case of 2).",
+          "record": {
+            "kind": "event",
+            "eventId": 264,
+            "field": "orderedUnits"
+          },
+          "cited": 14,
+          "link": {
+            "kind": "order",
+            "orderId": 175
+          }
+        },
+        {
+          "text": "Lost sales at shelf price on the five two-day and one-day lunch lines (simulation truth).",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.stockouts.unmet.byProduct[productId=RTE-01].lostRetailCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-02].lostRetailCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-03].lostRetailCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-04].lostRetailCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-05].lostRetailCents"
+            ]
+          },
+          "cited": 152570,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "stockouts"
+          }
+        },
+        {
+          "text": "The gross margin on those lost sales (shelf price less cost).",
+          "calc": {
+            "op": "sum",
+            "of": [
+              "operations.stockouts.unmet.byProduct[productId=RTE-01].lostMarginCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-02].lostMarginCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-03].lostMarginCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-04].lostMarginCents",
+              "operations.stockouts.unmet.byProduct[productId=RTE-05].lostMarginCents"
+            ]
+          },
+          "cited": 68643,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "stockouts"
+          }
+        },
+        {
+          "text": "Lunch shoppers who left with nothing, of 79 walk-outs in the run.",
+          "metric": "operations.stockouts.unmet.walkoutsByMission[mission=lunch].customers",
+          "cited": 75,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "stockouts"
+          }
+        }
+      ],
+      "diagnosis": "For short-life lines the Store Brain orders the forecast for the cover period plus a 10% buffer, but never more than the forecast demand before the stock expires (the shelf-life cap). Sushi has a one-day life, so the cap is one day of forecast and always sits below the buffered target: all 118 sushi orders were set by the cap, and the buffer never applied. The order is therefore the forecast rounded to the nearest case of 2 (63 orders rounded up by one unit, the rest down or exactly). Ordering at the expected level of variable demand leaves stock on roughly half of the days and sells out on the other half, which is the 55 to 65 split recorded. Event 264 shows the rule on Day 8: Salmon & Avocado Sushi sold its 14 packs and ran out at 13:00, and the Brain forecast 14.65 for Day 9, set a target of 16.11, was capped at 14.65 and ordered 14. The line sold out again on Day 9. When a line sells out, the Brain sees only what was sold; it scales that day up for the hours it was empty (by at most 1.5 times), but this is an estimate, so demand on lines that often sell out early is likely to be understated. Two-day lines behave differently. Their cap covers two days and did not bind, so the 10% buffer applied, and an unsold sandwich is sold first the next day and netted off that night's order: only 13 units expired. Their stock-outs come from a buffer that is thin relative to daily variation. The minimum-case rule, which orders one case when rounding gives zero for a sold-out or low product, did not affect sushi; it applied to the two croissant lines.",
+      "implication": "Lost lunch sales were A$1,525.70 at shelf price, but the profit forgone was the gross margin, A$686.43, and 75 of the 79 walk-outs were lunch shoppers. Sushi write-offs cost A$1,442.62 at cost. Together the lost margin and the sushi waste come to A$2,129.05, about 2.4% of the run's gross profit after write-offs. For sushi a single pack illustrates the balance: a pack not sold costs A$5.78, while a sale missed costs the A$4.72 margin, and some missed sales were recovered as substitutes. Because a missed sale costs less than an unsold pack, the single-day arithmetic suggests that on these assumed costs a larger sushi buffer would add more waste cost than the margin it recovers, so the present rule is roughly balanced for the one-day lines. The case for change is stronger for the two-day lines, where carry-over keeps waste low. In a real store, shoppers who repeatedly find empty shelves may stop coming, which the model does not represent, and a real store could not count these walk-outs at all.",
+      "recommendation": "Treat the two shelf lives separately, and test each change in a new run with the same seed before relying on it.",
+      "nextSteps": [
+        {
+          "action": "Two-day lines (sandwiches and wrap): test raising the safety buffer from 10% to 25%. The 25% is a hypothesis, not a calculated optimum.",
+          "measure": "Sold-out product-days and expired units for RTE-01 to RTE-03, and gross profit after write-offs, against this run with the same seed.",
+          "tradeoff": "More units are carried into a second day, so write-offs rise if demand falls.",
+          "limitation": "Changing the buffer is a model change and needs a new model version; a single-seed comparison shows direction, not size."
+        },
+        {
+          "action": "One-day sushi: keep the shelf-life cap, and test rounding down to the case instead of to the nearest case when rounding would take the order above the cap.",
+          "measure": "Sushi write-off value against the lost gross margin on sushi.",
+          "tradeoff": "Fewer packs written off, but more evenings sold out and more lunch walk-outs.",
+          "limitation": "It assumes a missed sale costs only its margin; if empty shelves drive shoppers away, the balance shifts towards ordering more."
+        },
+        {
+          "action": "Do not add an evening markdown to this model yet. Demand here does not respond to price, so a discount would only give away margin. A markdown first needs a sourced price-response assumption.",
+          "measure": "If added later: units recovered from write-off against margin given up on discounted and displaced full-price sales.",
+          "tradeoff": "Discounts can teach shoppers to wait for the markdown.",
+          "limitation": "No price-response evidence has been sourced for this project."
+        },
+        {
+          "action": "As a future model extension, ask the supplier whether a small midday sushi delivery is possible, so the second half of the day can be ordered on that morning's sales.",
+          "measure": "Sushi sold-out hours and write-offs once a second delivery is modelled.",
+          "tradeoff": "Extra delivery cost and handling on a low-volume line.",
+          "limitation": "The present model has one overnight delivery only, so this cannot be tested without extending it."
+        }
+      ],
+      "limitation": "Lost sales and walk-outs are known only because this is a simulation, and depend on assumed substitution rates. Sandwich and sushi prices, and all supplier costs, are assumptions, so the A$5.78 against A$4.72 comparison could change with different costs. Shoppers are assumed to take the oldest stock first; if they chose the freshest, the two-day lines would waste more than recorded here."
+    },
+    {
+      "id": "finding-2",
+      "kind": "tradeoff",
+      "title": "The opening stock was well above the level the Store Brain later held, and the slowest lines took about three weeks to work through",
+      "observation": "The store opened with A$17,007.88 of stock before trading on Day 1. Before trading on Day 14 it held A$10,023.89, and it closed that day on A$7,774.25 with another A$2,458.06 already paid for and arriving next morning. Nineteen products still held units from their opening batch at the close of Day 14. From Day 15 to Day 59 the closing value settled between A$6,030.40 and A$8,566.00. Five tail lines were flagged as slow movers; the last of them, the compact umbrella, stayed flagged until Day 22.",
+      "evidence": [
+        {
+          "text": "Opening inventory at purchase cost, before trading on Day 1.",
+          "metric": "performance.totals.openingInventoryCents",
+          "cited": 1700788,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "setup"
+          }
+        },
+        {
+          "text": "Inventory before trading on Day 14 (after that morning's delivery), the like-for-like comparison.",
+          "metric": "operations.inventoryPositions.daily[day=14].preTradeCents",
+          "cited": 1002389,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 14
+          }
+        },
+        {
+          "text": "Inventory at the close of Day 14.",
+          "metric": "operations.inventoryPositions.daily[day=14].closingCents",
+          "cited": 777425,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 14
+          }
+        },
+        {
+          "text": "Stock ordered and paid for on Day 14, arriving before opening on Day 15.",
+          "metric": "operations.inventoryPositions.daily[day=14].inboundPaidCents",
+          "cited": 245806,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 14
+          }
+        },
+        {
+          "text": "Close of Day 14 plus stock already paid for.",
+          "metric": "operations.inventoryPositions.daily[day=14].closingPlusInboundCents",
+          "cited": 1023231,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 14
+          }
+        },
+        {
+          "text": "Products still holding units from their opening batch at the close of Day 14.",
+          "metric": "operations.inventoryPositions.daily[day=14].openingBatchesHeld",
+          "cited": 19,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "inventory-positions"
+          }
+        },
+        {
+          "text": "Average closing inventory, Days 15 to 59.",
+          "metric": "operations.inventoryPositions.settled.meanClosingCents",
+          "cited": 736915,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "inventory-positions"
+          }
+        },
+        {
+          "text": "Lowest closing inventory, Days 15 to 59.",
+          "metric": "operations.inventoryPositions.settled.minClosingCents",
+          "cited": 603040,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "inventory-positions"
+          }
+        },
+        {
+          "text": "Highest closing inventory, Days 15 to 59.",
+          "metric": "operations.inventoryPositions.settled.maxClosingCents",
+          "cited": 856600,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "inventory-positions"
+          }
+        },
+        {
+          "text": "Products flagged as slow movers at some point.",
+          "metric": "operations.slowMovers.products.length",
+          "cited": 5,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "slow"
+          }
+        },
+        {
+          "text": "Compact umbrella: last day flagged as a slow mover.",
+          "metric": "operations.slowMovers.products[productId=PER-06].lastFlagDay",
+          "cited": 22,
+          "link": {
+            "kind": "product",
+            "productId": "PER-06"
+          }
+        },
+        {
+          "text": "Compact umbrella: planned units a day before opening.",
+          "metric": "operations.slowMovers.products[productId=PER-06].plannedDailyUnits",
+          "cited": 4.07,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "product",
+            "productId": "PER-06"
+          }
+        },
+        {
+          "text": "Compact umbrella: units actually sold a day.",
+          "metric": "operations.slowMovers.products[productId=PER-06].unitsPerDay",
+          "cited": 1.17,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "product",
+            "productId": "PER-06"
+          }
+        },
+        {
+          "text": "Toilet tissue sold at about twice its planned rate (actual ÷ plan).",
+          "metric": "performance.products[productId=HOU-01].planRatio",
+          "cited": 2.04,
+          "precision": 2,
+          "format": "decimal",
+          "link": {
+            "kind": "product",
+            "productId": "HOU-01"
+          }
+        },
+        {
+          "text": "Write-offs in week 1.",
+          "metric": "performance.weeks[week=1].writeoffCents",
+          "cited": 53976,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 5
+          }
+        },
+        {
+          "text": "Write-offs in week 8, a typical later week.",
+          "metric": "performance.weeks[week=8].writeoffCents",
+          "cited": 27580,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 52
+          }
+        },
+        {
+          "text": "Inventory value released over the run (opening less closing).",
+          "calc": {
+            "op": "diff",
+            "of": [
+              "performance.totals.openingInventoryCents",
+              "performance.totals.closingInventoryCents"
+            ]
+          },
+          "cited": 946205,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Share of low-stock orders after which the product stayed in stock all the next day.",
+          "metric": "operations.lowStock.protectionRate",
+          "cited": 0.881,
+          "precision": 3,
+          "format": "percent",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "brain"
+          }
+        }
+      ],
+      "diagnosis": "Two declared planning choices made the opening stock large. With no sales history, expected demand for each group was split equally across its products, so tail lines such as the umbrella and olive oil were planned at about three times what they sold, while best-sellers such as toilet tissue were under-planned. Ambient lines also opened with ten days of cover, although the Brain's own target is seven. The Brain then replaced the plan with observed sales during the first week, flagged the over-stocked tail lines from Day 7, cut their reorder targets, and let the excess sell through rather than reordering it. Under-planned best-sellers were caught by the low-stock rule and refilled the next morning. Two comparisons need care. The opening value is measured before trading, so the right Day 14 comparison is the before-trading value (59% of opening), not the closing value. And stock already paid for and in transit belongs with the closing value: on that basis the store held A$10,232.31 at the end of Day 14. The settled level of about A$7,369 is what this Brain chose to hold with perfect next-day supply. It is not a measure of the stock the store needs: 14 products closed the run below their low-stock threshold, and after 12% of low-stock orders the product still ran out at some point the next day.",
+      "implication": "Running down the opening stock released A$9,462.05 of value into cash over the run (A$151,071.01 of goods sold plus A$2,613.68 written off, less A$144,222.64 of purchases), so part of the cash balance is a one-off conversion of opening stock, not trading profit. The over-buy also tied up cash in slow tail lines for up to three weeks and contributed to week-one waste, about twice the later weekly level. The run does not show the minimum stock the store could operate on, because supply never failed and holding less was never tested.",
+      "recommendation": "Set opening stock by product rather than by equal group shares, and test it against this run as a measured experiment.",
+      "nextSteps": [
+        {
+          "action": "Open ambient lines at the Brain's seven-day target instead of ten days, and weight opening quantities within each group by a comparable store's sales mix where one is available.",
+          "measure": "Before-trading inventory value on Day 14, week-one write-offs, sold-out product-days in Days 1 to 14, and the last day any product is flagged as a slow mover, against this run with the same seed.",
+          "tradeoff": "A leaner opening raises early stock-out risk for under-planned best-sellers, such as toilet tissue at 2.04 times plan.",
+          "limitation": "This changes a declared planning assumption, so it is a new model version. No comparable-store sales mix has been sourced yet."
+        },
+        {
+          "action": "Review the five flagged lines (umbrella, olive oil, laundry liquid, kitchen tidy bags, paper towel) for fewer facings or smaller supplier cases.",
+          "measure": "Days flagged and closing stock value for those lines in the next run.",
+          "tradeoff": "Smaller cases usually cost more per unit.",
+          "limitation": "Case sizes and costs are assumptions in the current catalogue."
+        },
+        {
+          "action": "Before relying on a holding of about A$7,400, extend the model with late or short deliveries.",
+          "measure": "Sold-out product-days and walk-outs under a stated delivery-failure rate.",
+          "tradeoff": "Protecting against supply failure means holding more stock, which reverses part of the saving.",
+          "limitation": "Supply is perfect in the present model, so this needs a model extension."
+        }
+      ],
+      "limitation": "The size of the over-buy depends on a planning rule we chose, so it is partly an artefact of that rule. Supplier lead time is fixed at one day with no failures, and case sizes and costs are assumptions. Customer volume depends on an assumed 1.2% capture rate; at a higher rate the same opening stock would have run down faster."
+    },
+    {
+      "id": "finding-3",
+      "kind": "limitation",
+      "title": "The store ends with A$114,608.63 in cash, but that is not profit: the run measures about A$1,502 a day before any operating costs",
+      "observation": "Revenue was A$243,831.27 over 60 days. After the cost of goods sold, gross profit was A$92,760.26, a 38.0% margin, and after A$2,613.68 of write-offs it was A$90,146.58, or A$1,502.44 a day. Operating cash grew from A$15,000.00 to A$114,608.63 and never limited an order. The cash increase is larger than gross profit after write-offs because the store also turned A$9,462.05 of opening stock into cash. No rent, energy, hardware, payment fees, staff or overhead is paid in the model, so operating profit is not measured.",
+      "evidence": [
+        {
+          "text": "Revenue, 60 days.",
+          "metric": "performance.totals.revenueCents",
+          "cited": 24383127,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Cost of goods sold at batch cost.",
+          "metric": "performance.totals.cogsCents",
+          "cited": 15107101,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Gross profit (revenue less cost of goods sold).",
+          "metric": "performance.totals.grossProfitCents",
+          "cited": 9276026,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Gross margin before write-offs.",
+          "metric": "performance.totals.grossMargin",
+          "cited": 0.38,
+          "precision": 2,
+          "format": "percent",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Write-offs of expired stock at cost.",
+          "metric": "performance.totals.writeoffCents",
+          "cited": 261368,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "writeoffs"
+          }
+        },
+        {
+          "text": "Gross profit after write-offs, the contribution the run measures.",
+          "metric": "performance.totals.grossProfitAfterWriteoffCents",
+          "cited": 9014658,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "The same figure per day (60 days).",
+          "calc": {
+            "op": "ratio",
+            "of": [
+              "performance.totals.grossProfitAfterWriteoffCents",
+              "performance.totals.days"
+            ]
+          },
+          "cited": 150244,
+          "precision": 0,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Replenishment purchases paid in cash (inventory investment).",
+          "metric": "performance.totals.replenishmentSpendCents",
+          "cited": 14422264,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "replenishment"
+          }
+        },
+        {
+          "text": "Closing operating cash.",
+          "metric": "performance.totals.closingCashCents",
+          "cited": 11460863,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "assurance"
+          }
+        },
+        {
+          "text": "Cash increase over the run: gross profit after write-offs (A$90,146.58) plus stock run-down (A$9,462.05).",
+          "calc": {
+            "op": "diff",
+            "of": [
+              "performance.totals.closingCashCents",
+              "performance.totals.openingCashCents"
+            ]
+          },
+          "cited": 9960863,
+          "format": "money",
+          "link": {
+            "kind": "page",
+            "page": "assurance"
+          }
+        },
+        {
+          "text": "Orders reduced because cash was short.",
+          "metric": "operations.replenishment.cash.ordersReducedByCash",
+          "cited": 0,
+          "link": {
+            "kind": "page",
+            "page": "operations",
+            "section": "replenishment"
+          }
+        },
+        {
+          "text": "Lowest cash left after any order (Day 1).",
+          "metric": "operations.replenishment.cash.minCashAfterOrderCents",
+          "cited": 1677515,
+          "format": "money",
+          "link": {
+            "kind": "order",
+            "orderId": 23
+          }
+        },
+        {
+          "text": "Average customers a day.",
+          "metric": "performance.totals.avgCustomersPerDay",
+          "cited": 391,
+          "precision": 0,
+          "format": "decimal",
+          "link": {
+            "kind": "page",
+            "page": "performance"
+          }
+        },
+        {
+          "text": "Revenue on Day 43, the King's Birthday public holiday (the weekday average is A$4,080).",
+          "metric": "performance.daily[day=43].revenueCents",
+          "cited": 340777,
+          "format": "money",
+          "link": {
+            "kind": "day",
+            "day": 43
+          }
+        }
+      ],
+      "diagnosis": "These measures answer different questions. Revenue is what shoppers paid. Gross profit subtracts what those goods cost the store. Write-offs are goods paid for but never sold. Gross profit after write-offs, A$1,502.44 a day, is therefore a contribution: what the store earns before it pays for its site and systems. Cash rises by more than this because buying less than it sold let the store convert A$9,462.05 of opening stock into cash, and it rises every day because replenishment is the only payment the client's model boundary includes. The A$15,000 cash constraint was never close to binding after Day 1: the cash rule is implemented and tested, but this run did not exercise it. Gross profit is driven by customer numbers, which are sensor footfall multiplied by an assumed 1.2% capture rate, and the 38.0% margin rests on assumed supplier costs. That margin is not comparable with the 27.4% to 28.6% reported by the major supermarket chains for 2025: theirs are full-line supermarkets, and Coles reports its margin after loss and logistics costs, whereas this figure is before write-offs and has no logistics cost.",
+      "implication": "The run supports a narrow claim: at the assumed level of trade, this range and this Store Brain produce about A$1,500 a day of contribution. Whether that is a viable store depends on site, hardware, energy, payment and monitoring costs that are outside the model. The closing cash balance should not be read as profit or as cash the client could withdraw, because it includes the one-off stock run-down and no costs.",
+      "recommendation": "Treat this run as the baseline for a break-even test, not as evidence of profitability.",
+      "nextSteps": [
+        {
+          "action": "Obtain indicative daily costs for the site (rent, energy, store hardware, payment fees, remote monitoring) and compare them with A$1,502.44 a day.",
+          "measure": "Daily break-even gap: contribution less estimated operating costs.",
+          "tradeoff": "Cost quotes take time and may be indicative only.",
+          "limitation": "Contribution here depends on assumed supplier costs, so the gap is only as reliable as those assumptions."
+        },
+        {
+          "action": "Create runs with different seeds from the Runs page to see how much contribution varies with chance alone.",
+          "measure": "Spread of gross profit after write-offs per day across seeds.",
+          "tradeoff": "More runs to review.",
+          "limitation": "Seeds vary random events only; every run shares the same assumptions."
+        },
+        {
+          "action": "As a model change, test capture rates of about 0.8% and 1.6% to show how sensitive contribution is to the least-supported number in the model.",
+          "measure": "Gross profit after write-offs per day at each rate.",
+          "tradeoff": "A wider range is more honest but less decisive.",
+          "limitation": "This needs a new model version; the Runs page varies only the seed."
+        },
+        {
+          "action": "Calibrate the capture rate when real data exists, for example with a two-week door counter at a comparable site.",
+          "measure": "Observed entries divided by counted passers-by.",
+          "tradeoff": "Cost and access to a comparable site.",
+          "limitation": "A comparable site may not match this location's mix of commuters and lunch trade."
+        }
+      ],
+      "limitation": "Capture rate, supplier costs and therefore gross profit are assumptions. Footfall is observed, but for one footpath in spring 2026, not the simulated winter months. Sixty days include only one public holiday and eight Saturdays, so day-type averages are indicative only."
+    }
+  ]
+}

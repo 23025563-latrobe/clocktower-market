@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.idea/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+tmp/
+docs/brief/
+# Working documents are submitted in the ZIP, not kept in the repository.
+docs/
+# Local development databases and SQLite sidecars; final database is allowed below.
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+!submission/submitted-run.sqlite
+!submission/commentary.sqlite
+# Personal material must stay outside coursework; guard accidental copies.
+Personal-AI-Hub/
+.personal/
+.vault/
+
+# Local submission packages
+release/
